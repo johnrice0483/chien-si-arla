@@ -238,7 +238,7 @@
   #canvas {
     display: block;
     width: 100%; height: 100%;
-    touch-action: none;
+    touch-action: pan-y;   /* allow vertical scroll by default; overridden by JS when dragging inside zone */
     user-select: none;
     -webkit-user-select: none;
   }
@@ -670,15 +670,12 @@
   </div>
 
   <div class="save-press-badge">
-    👆 Nhấn giữ vào ảnh 2 giây để lưu
+    Ba mẹ hãy giữ vào ảnh 2 giây để lưu nhé
   </div>
 
   <div class="save-instruction">
     <p>
-      Ba mẹ hãy nhấn giữ vào ảnh trên khoảng <strong>2 giây</strong>,
-      sau đó chọn <strong>"Lưu vào ảnh"</strong> (iOS) hoặc
-      <strong>"Tải hình ảnh xuống"</strong> (Android) để lưu giữ
-      khoảnh khắc này nhé. 💚
+      Đừng quên đăng bài ở chế độ công khai kèm bộ hashtag #Arlavietnam #phuxanhArla #ChiensiArla #Mungdaile #Giaiphongmiennam. để Arla tìm thấy chiến sĩ nhí nhà mình nhé!💚
     </p>
   </div>
 
@@ -994,25 +991,10 @@ function resetPosition() {
 }
 
 // ══════════════════════════════════════
-//  DRAG — MOUSE
+//  COORDINATE HELPERS
 // ══════════════════════════════════════
-canvas.addEventListener('mousedown', e => { e.preventDefault(); startDrag(e.clientX, e.clientY); });
-window.addEventListener('mousemove', e => { if (drag.active) moveDrag(e.clientX, e.clientY); });
-window.addEventListener('mouseup',   () => { drag.active = false; });
 
-// ══════════════════════════════════════
-//  DRAG — TOUCH
-// ══════════════════════════════════════
-canvas.addEventListener('touchstart', e => {
-  e.preventDefault();
-  if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
-}, { passive: false });
-canvas.addEventListener('touchmove', e => {
-  e.preventDefault();
-  if (e.touches.length === 1 && drag.active) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
-}, { passive: false });
-canvas.addEventListener('touchend', () => { drag.active = false; });
-
+// Convert client (screen) coordinates → logical canvas coordinates
 function clientToCanvas(cx, cy) {
   const rect = canvas.getBoundingClientRect();
   return {
@@ -1020,8 +1002,54 @@ function clientToCanvas(cx, cy) {
     y: (cy - rect.top)  * (cfg.CH / rect.height),
   };
 }
-function startDrag(cx, cy) {
-  const pt    = clientToCanvas(cx, cy);
+
+// Returns true only when the canvas-space point (px, py) lies inside the
+// photo zone (the area NOT covered by the frame border).
+// Zone bounds in canvas coordinates = dZoneOffX/Y … dZoneOffX/Y + dZoneW/H
+function isInsideZone(px, py) {
+  return (
+    px >= dZoneOffX && px <= dZoneOffX + dZoneW &&
+    py >= dZoneOffY && py <= dZoneOffY + dZoneH
+  );
+}
+
+// ══════════════════════════════════════
+//  DRAG — MOUSE
+// ══════════════════════════════════════
+canvas.addEventListener('mousedown', e => {
+  const pt = clientToCanvas(e.clientX, e.clientY);
+  if (!isInsideZone(pt.x, pt.y)) return;   // tap on frame border → ignore, allow scroll
+  e.preventDefault();
+  startDrag(pt);
+});
+window.addEventListener('mousemove', e => { if (drag.active) moveDrag(e.clientX, e.clientY); });
+window.addEventListener('mouseup',   () => { drag.active = false; });
+
+// ══════════════════════════════════════
+//  DRAG — TOUCH
+// ══════════════════════════════════════
+// touchstart is passive-safe: we only call preventDefault when the touch
+// starts inside the photo zone (where we own the gesture). Touches on the
+// frame border fall through to the browser's native pan-y scroll.
+canvas.addEventListener('touchstart', e => {
+  if (e.touches.length !== 1) return;
+  const pt = clientToCanvas(e.touches[0].clientX, e.touches[0].clientY);
+  if (!isInsideZone(pt.x, pt.y)) return;   // frame border → browser handles scroll
+  e.preventDefault();                        // inside zone → we own this gesture
+  startDrag(pt);
+}, { passive: false });
+
+canvas.addEventListener('touchmove', e => {
+  if (!drag.active) return;                  // not our gesture
+  e.preventDefault();                        // block scroll while dragging photo
+  if (e.touches.length === 1) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+
+canvas.addEventListener('touchend',   () => { drag.active = false; });
+canvas.addEventListener('touchcancel',() => { drag.active = false; });
+
+// ──────────────────────────────────────
+function startDrag(pt) {
   drag.active = true;
   drag.startX = pt.x; drag.startY = pt.y;
   drag.imgX   = imgState.x; drag.imgY = imgState.y;
