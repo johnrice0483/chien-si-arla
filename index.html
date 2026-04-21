@@ -1,0 +1,1144 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>PHỦ XANH TỰ HÀO - BÉ YÊU HÓA CHIẾN SĨ</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=DM+Serif+Display&family=Montserrat:wght@400;500;600;700;800&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #f5f4f2;
+    --surface: #ffffff;
+    --border: #e8e6e2;
+    --text-primary: #1b3022;
+    --text-secondary: #7a7870;
+    --accent: #008751;
+    --accent-light: #e6f4ed;
+    --accent-hover: #006b40;
+    --radius: 16px;
+    --shadow: 0 2px 24px rgba(0,0,0,0.07);
+    --shadow-lg: 0 8px 48px rgba(0,0,0,0.13);
+  }
+
+  html, body {
+    min-height: 100%;
+    background: var(--bg);
+    font-family: 'Montserrat', sans-serif;
+    color: var(--text-primary);
+    -webkit-font-smoothing: antialiased;
+    overscroll-behavior: none;
+  }
+
+  /* ══════════════════════════════════════
+     LANDING
+  ══════════════════════════════════════ */
+  #landing {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 16px 48px;
+  }
+
+  .landing-logo {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(18px, 4.5vw, 28px);
+    font-weight: 800;
+    letter-spacing: -0.3px;
+    text-align: center;
+    margin-bottom: 6px;
+    color: var(--text-primary);
+  }
+  .landing-sub {
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--text-secondary);
+    letter-spacing: 0.4px;
+    text-align: center;
+    max-width: 360px;
+    line-height: 1.6;
+    margin-bottom: 22px;
+  }
+
+  /* ── Frame type toggle ── */
+  .frame-toggle {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    padding: 4px;
+    box-shadow: var(--shadow);
+  }
+  .frame-toggle-btn {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 18px;
+    border-radius: 32px;
+    border: none;
+    background: transparent;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: background .2s, color .2s, box-shadow .2s;
+    white-space: nowrap;
+  }
+  .frame-toggle-btn.active {
+    background: var(--accent);
+    color: #fff;
+    box-shadow: 0 2px 10px rgba(0,135,81,0.35);
+  }
+  .frame-toggle-btn svg { flex-shrink: 0; }
+
+  /* Landing frame preview */
+  .landing-frame-wrap {
+    position: relative;
+    width: 100%;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    background: #dedad5;
+    /* aspect-ratio set by JS */
+  }
+  #landingCanvas { display: block; width: 100%; height: 100%; }
+
+  /* Upload overlay */
+  .upload-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+  }
+  .upload-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    background: rgba(255,255,255,0.88);
+    border: 2px dashed rgba(42,40,37,0.20);
+    border-radius: 20px;
+    padding: 24px 32px;
+    cursor: pointer;
+    pointer-events: all;
+    transition: background .2s, border-color .2s, transform .15s;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+  }
+  .upload-btn:hover  { background: rgba(255,255,255,0.97); border-color: rgba(0,135,81,0.45); transform: scale(1.03); }
+  .upload-btn:active { transform: scale(0.98); }
+  .upload-icon {
+    width: 48px; height: 48px;
+    background: var(--accent);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 14px rgba(0,135,81,0.35);
+  }
+  .upload-btn-label { font-size: 14px; font-weight: 700; white-space: nowrap; color: var(--text-primary); }
+  .upload-btn-hint  { font-size: 12px; color: var(--text-secondary); white-space: nowrap; }
+
+  .landing-hint {
+    margin-top: 16px;
+    font-size: 12px;
+    color: var(--text-secondary);
+    display: flex; align-items: center; gap: 6px;
+    flex-wrap: wrap; justify-content: center;
+  }
+  .dot { width: 3px; height: 3px; border-radius: 50%; background: var(--border); flex-shrink: 0; }
+
+  /* ══════════════════════════════════════
+     EDITOR
+  ══════════════════════════════════════ */
+  #editor {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    min-height: 100svh;
+    padding: 20px 16px 48px;
+  }
+
+  /* Header */
+  .editor-header {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 14px;
+    gap: 8px;
+  }
+  .editor-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 17px;
+    font-weight: 800;
+    letter-spacing: -0.2px;
+    flex-shrink: 0;
+    color: var(--text-primary);
+  }
+  .header-btns { display: flex; gap: 8px; }
+  .btn-sm {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: none;
+    border: 1.5px solid var(--border);
+    border-radius: 24px;
+    padding: 7px 14px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    white-space: nowrap;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .btn-sm:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Frame type toggle — editor version (compact) */
+  .editor-frame-toggle {
+    width: 100%;
+    max-width: 520px;
+    display: flex;
+    gap: 8px;
+    margin-bottom: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 40px;
+    padding: 4px;
+    box-shadow: var(--shadow);
+  }
+  .editor-frame-toggle .frame-toggle-btn {
+    flex: 1;
+    justify-content: center;
+    font-size: 12px;
+    padding: 7px 12px;
+  }
+
+  /* Editor canvas wrapper — aspect ratio set by JS */
+  .canvas-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+    background: #dedad5;
+    cursor: grab;
+  }
+  .canvas-wrapper:active { cursor: grabbing; }
+  #canvas {
+    display: block;
+    width: 100%; height: 100%;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  /* ── Controls card ── */
+  .controls {
+    width: 100%;
+    max-width: 520px;
+    margin-top: 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 20px 18px;
+    box-shadow: var(--shadow);
+  }
+  .control-row { display: flex; align-items: center; gap: 14px; }
+  .control-label {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    white-space: nowrap;
+    min-width: 60px;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .slider {
+    flex: 1;
+    -webkit-appearance: none; appearance: none;
+    height: 4px;
+    background: var(--border);
+    border-radius: 4px;
+    outline: none;
+    cursor: pointer;
+  }
+  .slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid #fff;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.2);
+    transition: transform .15s;
+  }
+  .slider::-webkit-slider-thumb:hover { transform: scale(1.15); }
+  .slider::-moz-range-thumb {
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 3px solid #fff;
+    box-shadow: 0 1px 6px rgba(0,0,0,0.2);
+    cursor: pointer;
+  }
+  .zoom-value { font-size: 12px; font-weight: 700; min-width: 38px; text-align: right; }
+  .divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+  .control-actions { display: flex; gap: 8px; }
+  .btn-action {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    background: var(--bg);
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 9px 10px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text-secondary);
+    cursor: pointer;
+    transition: border-color .2s, color .2s, background .2s;
+  }
+  .btn-action:hover { border-color: var(--accent); color: var(--accent); background: #fff; }
+
+  /* ── Download button ── */
+  .btn-download {
+    width: 100%;
+    max-width: 520px;
+    margin-top: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 56px;
+    padding: 17px 32px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    cursor: pointer;
+    transition: background .2s, transform .15s, box-shadow .2s;
+    box-shadow: 0 4px 20px rgba(0,135,81,0.30);
+  }
+  .btn-download:hover  { background: var(--accent-hover); transform: translateY(-2px); box-shadow: 0 8px 28px rgba(0,135,81,0.35); }
+  .btn-download:active { transform: translateY(0); }
+
+  /* ══════════════════════════════════════
+     LOADING OVERLAY
+  ══════════════════════════════════════ */
+  .loading-overlay {
+    position: absolute; inset: 0;
+    background: rgba(245,244,242,0.82);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10;
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s;
+  }
+  .loading-overlay.visible { opacity: 1; pointer-events: all; }
+  .spinner {
+    width: 32px; height: 32px;
+    border: 3px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin .7s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ══════════════════════════════════════
+     SAVE OVERLAY — full-screen
+  ══════════════════════════════════════ */
+  #saveOverlay {
+    position: fixed; inset: 0;
+    background: linear-gradient(160deg, #00a060 0%, #008751 55%, #005c38 100%);
+    z-index: 200;
+    display: flex; flex-direction: column; align-items: center;
+    overflow-y: auto; overscroll-behavior: contain;
+    opacity: 0; pointer-events: none;
+    transition: opacity .5s ease;
+  }
+  #saveOverlay.open { opacity: 1; pointer-events: all; }
+
+  .save-topbar {
+    width: 100%; max-width: 520px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 20px 20px 0; flex-shrink: 0;
+  }
+  .save-topbar-title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 2px; text-transform: uppercase;
+    color: rgba(255,255,255,0.60);
+  }
+  .btn-edit-back {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(255,255,255,0.15);
+    border: 1.5px solid rgba(255,255,255,0.30);
+    border-radius: 24px; padding: 7px 16px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px; font-weight: 700; color: #fff;
+    cursor: pointer; white-space: nowrap;
+    transition: background .2s, border-color .2s;
+    letter-spacing: 0.3px;
+  }
+  .btn-edit-back:hover  { background: rgba(255,255,255,0.25); border-color: rgba(255,255,255,0.55); }
+  .btn-edit-back:active { transform: scale(0.97); }
+
+  .save-headline {
+    font-family: 'Montserrat', sans-serif;
+    font-size: clamp(20px, 6vw, 28px); font-weight: 800;
+    color: #fff; text-align: center; line-height: 1.2;
+    padding: 20px 24px 0; max-width: 480px; flex-shrink: 0;
+    text-shadow: 0 2px 16px rgba(0,0,0,0.18);
+  }
+  .save-headline span {
+    display: block; font-size: 0.52em; font-weight: 500;
+    color: rgba(255,255,255,0.75); margin-top: 4px; letter-spacing: 0.2px;
+  }
+
+  .save-img-wrap {
+    width: calc(100% - 32px); max-width: 380px;
+    margin-top: 20px; border-radius: 20px; overflow: hidden;
+    box-shadow: 0 16px 56px rgba(0,0,0,0.32), 0 0 0 5px rgba(255,255,255,0.22);
+    background: #c8e6c9; flex-shrink: 0;
+    transition: transform .2s;
+  }
+  .save-img-wrap:active { transform: scale(0.99); }
+  .save-img-wrap img {
+    display: block; width: 100%; height: auto;
+    -webkit-touch-callout: default;
+    cursor: pointer;
+  }
+
+  .save-press-badge {
+    margin-top: 12px; flex-shrink: 0;
+    background: rgba(255,255,255,0.20);
+    border: 1px solid rgba(255,255,255,0.35);
+    border-radius: 30px; padding: 7px 18px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 11px; font-weight: 700; color: #fff;
+    letter-spacing: 0.5px; text-transform: uppercase;
+    display: flex; align-items: center; gap: 6px;
+    animation: pulse-badge 2.2s ease-in-out infinite;
+  }
+  @keyframes pulse-badge {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50%       { opacity: 0.80; transform: scale(1.04); }
+  }
+
+  .save-instruction {
+    width: calc(100% - 32px); max-width: 380px;
+    margin-top: 14px; flex-shrink: 0;
+    background: rgba(255,255,255,0.13);
+    border: 1px solid rgba(255,255,255,0.22);
+    border-radius: 16px; padding: 16px 18px;
+  }
+  .save-instruction p {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px; font-weight: 500; color: #fff;
+    line-height: 1.75; text-align: center;
+  }
+  .save-instruction strong {
+    font-weight: 700; color: #fff;
+    background: rgba(255,255,255,0.20);
+    padding: 1px 7px; border-radius: 5px;
+  }
+
+  .btn-edit-big {
+    width: calc(100% - 32px); max-width: 380px;
+    margin-top: 14px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center; gap: 10px;
+    background: rgba(255,255,255,0.16);
+    border: 2px solid rgba(255,255,255,0.38);
+    border-radius: 56px; padding: 15px 28px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px; font-weight: 700; letter-spacing: 0.8px;
+    color: #fff; cursor: pointer; text-transform: uppercase;
+    transition: background .2s, border-color .2s, transform .15s;
+  }
+  .btn-edit-big:hover  { background: rgba(255,255,255,0.26); border-color: rgba(255,255,255,0.60); }
+  .btn-edit-big:active { transform: scale(0.98); }
+
+  .btn-direct-dl {
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+    background: transparent; border: none; padding: 10px 16px;
+    font-family: 'Montserrat', sans-serif;
+    font-size: 12px; font-weight: 500;
+    color: rgba(255,255,255,0.55);
+    cursor: pointer; text-decoration: underline; text-underline-offset: 3px;
+    margin-top: 4px; margin-bottom: 40px; flex-shrink: 0;
+    transition: color .2s;
+  }
+  .btn-direct-dl:hover { color: #fff; }
+
+  /* ══════════════════════════════════════
+     TOAST
+  ══════════════════════════════════════ */
+  .toast {
+    position: fixed; bottom: 28px; left: 50%;
+    transform: translateX(-50%) translateY(16px);
+    background: #1a1917; color: #fff;
+    font-size: 13px; font-family: 'Montserrat', sans-serif; font-weight: 500;
+    padding: 11px 22px;
+    border-radius: 32px;
+    opacity: 0; pointer-events: none;
+    transition: opacity .3s, transform .3s;
+    white-space: nowrap;
+    z-index: 300;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  #fileInput { display: none; }
+
+  @media (max-width: 380px) {
+    .header-btns .btn-sm span { display: none; }
+    .upload-btn { padding: 20px 24px; }
+    .frame-toggle-btn { padding: 7px 12px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════
+     LANDING
+══════════════════════════════════════ -->
+<div id="landing">
+  <p class="landing-logo">PHỦ XANH TỰ HÀO<br>BÉ YÊU HÓA CHIẾN SĨ</p>
+  <p class="landing-sub">Một bộ quân phục nhỏ, một khoảnh khắc thật đáng yêu… nhưng lại có thể trở thành kỷ niệm tuổi thơ mà bé sẽ nhớ mãi.</p>
+
+  <!-- Frame type selector -->
+  <div class="frame-toggle" id="landingToggle">
+    <button class="frame-toggle-btn active" id="landingBtnSquare" onclick="selectFrameType('square')">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+      </svg>
+      Khung Vuông
+    </button>
+    <button class="frame-toggle-btn" id="landingBtnPortrait" onclick="selectFrameType('portrait')">
+      <svg width="11" height="14" viewBox="0 0 16 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="1" y="1" width="14" height="20" rx="2"/>
+      </svg>
+      Khung Dọc
+    </button>
+  </div>
+
+  <div class="landing-frame-wrap" id="landingFrameWrap">
+    <canvas id="landingCanvas"></canvas>
+    <div class="upload-overlay" id="uploadOverlay">
+      <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
+        <div class="upload-icon">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 16 12 12 8 16"/>
+            <line x1="12" y1="12" x2="12" y2="21"/>
+            <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+          </svg>
+        </div>
+        <span class="upload-btn-label">📸 Chọn ảnh chiến sĩ nhí</span>
+        <span class="upload-btn-hint">PNG · JPG · WEBP</span>
+      </button>
+    </div>
+    <div class="loading-overlay" id="landingLoading"><div class="spinner"></div></div>
+  </div>
+
+  <p class="landing-hint">
+    <span>Xử lý trên trình duyệt</span>
+    <span class="dot"></span>
+    <span>Không lưu dữ liệu</span>
+    <span class="dot"></span>
+    <span>Xuất độ phân giải cao</span>
+  </p>
+</div>
+
+<!-- ══════════════════════════════════════
+     EDITOR
+══════════════════════════════════════ -->
+<div id="editor">
+  <div class="editor-header">
+    <span class="editor-title">Chỉnh ảnh</span>
+    <div class="header-btns">
+      <button class="btn-sm" onclick="document.getElementById('fileInput').click()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="3"/>
+          <circle cx="8.5" cy="8.5" r="1.5"/>
+          <polyline points="21 15 16 10 5 21"/>
+        </svg>
+        <span>Chọn ảnh khác</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Frame type toggle in editor -->
+  <div class="editor-frame-toggle">
+    <button class="frame-toggle-btn active" id="editorBtnSquare" onclick="selectFrameType('square')">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="3" width="18" height="18" rx="2"/>
+      </svg>
+      Khung Vuông (1:1)
+    </button>
+    <button class="frame-toggle-btn" id="editorBtnPortrait" onclick="selectFrameType('portrait')">
+      <svg width="10" height="13" viewBox="0 0 16 22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="1" y="1" width="14" height="20" rx="2"/>
+      </svg>
+      Khung Dọc (9:16)
+    </button>
+  </div>
+
+  <div class="canvas-wrapper" id="canvasWrapper">
+    <canvas id="canvas"></canvas>
+    <div class="loading-overlay" id="editorLoading"><div class="spinner"></div></div>
+  </div>
+
+  <!-- Controls -->
+  <div class="controls">
+    <div class="control-row">
+      <span class="control-label">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+          <line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/>
+        </svg>
+        Phóng to
+      </span>
+      <input type="range" id="zoomSlider" class="slider" min="100" max="150" value="100" oninput="onZoomSlider(this.value)">
+      <span class="zoom-value" id="zoomValue">100%</span>
+    </div>
+    <div class="divider"></div>
+    <div class="control-actions">
+      <button class="btn-action" onclick="resetPosition()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/>
+        </svg>
+        Đặt lại vị trí
+      </button>
+      <button class="btn-action" onclick="document.getElementById('fileInput').click()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="16 16 12 12 8 16"/>
+          <line x1="12" y1="12" x2="12" y2="21"/>
+          <path d="M20.39 18.39A5 5 0 0 0 18 9h-1.26A8 8 0 1 0 3 16.3"/>
+        </svg>
+        Chọn ảnh khác
+      </button>
+    </div>
+  </div>
+
+  <button class="btn-download" onclick="openSaveModal()">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+      <polyline points="7 10 12 15 17 10"/>
+      <line x1="12" y1="15" x2="12" y2="3"/>
+    </svg>
+    ✅ Xuất ảnh tự hào &amp; Nhận quà ngay
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════
+     SAVE OVERLAY — full-screen
+══════════════════════════════════════ -->
+<div id="saveOverlay">
+  <div class="save-topbar">
+    <span class="save-topbar-title">Kết quả</span>
+    <button class="btn-edit-back" onclick="closeOverlay()">
+      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+      Chỉnh sửa lại
+    </button>
+  </div>
+
+  <h2 class="save-headline">
+    📸 ĐÃ SẴN SÀNG ĐỂ TỎA SÁNG!
+    <span>Ảnh chiến sĩ nhí của bé đã được tạo xong 🎉</span>
+  </h2>
+
+  <div class="save-img-wrap">
+    <img id="saveResultImg" src="" alt="Ảnh ghép khung">
+  </div>
+
+  <div class="save-press-badge">
+    👆 Nhấn giữ vào ảnh 2 giây để lưu
+  </div>
+
+  <div class="save-instruction">
+    <p>
+      Ba mẹ hãy nhấn giữ vào ảnh trên khoảng <strong>2 giây</strong>,
+      sau đó chọn <strong>"Lưu vào ảnh"</strong> (iOS) hoặc
+      <strong>"Tải hình ảnh xuống"</strong> (Android) để lưu giữ
+      khoảnh khắc này nhé. 💚
+    </p>
+  </div>
+
+  <button class="btn-edit-big" onclick="closeOverlay()">
+    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+      <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+    </svg>
+    ✏️ Chỉnh sửa lại vị trí ảnh
+  </button>
+
+  <a id="directDownloadLink" class="btn-direct-dl" download="be-yeu-hoa-chien-si.png">
+    ↓ Tải file trực tiếp (Android / PC)
+  </a>
+</div>
+
+<div class="toast" id="toast"></div>
+<input type="file" id="fileInput" accept="image/*" onchange="handleFileSelect(this)">
+
+<script>
+// ══════════════════════════════════════
+//  FRAME CONFIGS
+// ══════════════════════════════════════
+// Each config defines the native frame dimensions, the photo zone inside it,
+// the display canvas size (C × CH), and the frame image filename.
+// DISPLAY canvas width is always 520px; height scales by aspect ratio.
+const FRAME_CONFIGS = {
+  square: {
+    // Frame: 1080×1080, zone: 920×920 (offset 80px each side)
+    frameSrc  : 'frame_v.png',
+    frameW    : 1080, frameH    : 1080,
+    zoneW     : 920,  zoneH     : 920,
+    // Offsets from frame edge to zone edge (same on all sides here)
+    offsetX   : 80,   offsetY   : 80,
+    // Display canvas logical size
+    CW        : 520,  CH        : 520,
+  },
+  portrait: {
+    // Frame: 1080×1920, zone: 840×1550
+    // offsetX = (1080-840)/2 = 120, offsetY = (1920-1550)/2 = 185
+    frameSrc  : 'frame_d.png',
+    frameW    : 1080, frameH    : 1920,
+    zoneW     : 840,  zoneH     : 1550,
+    offsetX   : 120,  offsetY   : 185,
+    CW        : 520,  CH        : Math.round(520 * 1920 / 1080), // ≈ 924
+  },
+};
+
+// ══════════════════════════════════════
+//  STATE
+// ══════════════════════════════════════
+let currentType = 'square';  // 'square' | 'portrait'
+let cfg         = FRAME_CONFIGS.square;
+
+// Pre-loaded frame images (both loaded at startup)
+const frameImgs = { square: null, portrait: null };
+
+// Active frame image (alias into frameImgs[currentType])
+let frameImg = null;
+
+// User photo
+let userImg   = null;
+let imgState  = { x: 0, y: 0, baseScale: 1, zoom: 1 };
+let drag      = { active: false, startX: 0, startY: 0, imgX: 0, imgY: 0 };
+let isInEditor = false;
+
+// Derived display-space zone coords (recomputed when cfg changes)
+let dZoneW, dZoneH, dZoneOffX, dZoneOffY;
+
+function recomputeZone() {
+  // Scale from native frame pixels → display canvas pixels
+  const scaleX = cfg.CW / cfg.frameW;
+  const scaleY = cfg.CH / cfg.frameH;
+  dZoneW    = cfg.zoneW  * scaleX;
+  dZoneH    = cfg.zoneH  * scaleY;
+  dZoneOffX = cfg.offsetX * scaleX;
+  dZoneOffY = cfg.offsetY * scaleY;
+}
+
+// ══════════════════════════════════════
+//  CANVAS ELEMENTS
+// ══════════════════════════════════════
+const canvas = document.getElementById('canvas');
+const ctx    = canvas.getContext('2d');
+
+const lCanvas = document.getElementById('landingCanvas');
+const lCtx    = lCanvas.getContext('2d');
+
+// ══════════════════════════════════════
+//  PRELOAD BOTH FRAMES
+// ══════════════════════════════════════
+function loadFrameImg(type) {
+  return new Promise(resolve => {
+    const img       = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload  = () => { frameImgs[type] = img; resolve(); };
+    img.onerror = () => { frameImgs[type] = null; resolve(); };
+    img.src = FRAME_CONFIGS[type].frameSrc;
+  });
+}
+
+Promise.all([loadFrameImg('square'), loadFrameImg('portrait')]).then(() => {
+  // After both load, set active and draw landing
+  frameImg = frameImgs[currentType];
+  drawLanding();
+});
+
+// ══════════════════════════════════════
+//  FRAME TYPE SELECTION
+// ══════════════════════════════════════
+function selectFrameType(type) {
+  if (type === currentType) return;
+  currentType = type;
+  cfg         = FRAME_CONFIGS[type];
+  frameImg    = frameImgs[type];
+
+  // Update toggle buttons (landing + editor)
+  ['landing', 'editor'].forEach(prefix => {
+    document.getElementById(prefix + 'BtnSquare').classList.toggle('active',   type === 'square');
+    document.getElementById(prefix + 'BtnPortrait').classList.toggle('active', type === 'portrait');
+  });
+
+  if (!isInEditor) {
+    // Update landing preview aspect-ratio and redraw
+    updateLandingAspect();
+    drawLanding();
+  } else {
+    // Resize editor canvas, re-fit image, redraw
+    applyEditorCanvasSize();
+    if (userImg) initImageState();
+    else draw();
+  }
+}
+
+// ══════════════════════════════════════
+//  LANDING CANVAS
+// ══════════════════════════════════════
+function updateLandingAspect() {
+  const wrap = document.getElementById('landingFrameWrap');
+  const ar   = cfg.frameH / cfg.frameW;  // height / width ratio
+  wrap.style.maxWidth    = cfg.frameH === cfg.frameW ? '440px' : '300px';
+  wrap.style.aspectRatio = `${cfg.frameW} / ${cfg.frameH}`;
+}
+
+function sizeLandingCanvas() {
+  const rect = lCanvas.parentElement.getBoundingClientRect();
+  const pw   = Math.round(rect.width)  || 440;
+  const ph   = Math.round(rect.height) || 440;
+  if (lCanvas.width !== pw || lCanvas.height !== ph) {
+    lCanvas.width  = pw;
+    lCanvas.height = ph;
+  }
+}
+
+function drawLanding() {
+  sizeLandingCanvas();
+  lCtx.clearRect(0, 0, lCanvas.width, lCanvas.height);
+  if (frameImgs[currentType]) {
+    lCtx.drawImage(frameImgs[currentType], 0, 0, lCanvas.width, lCanvas.height);
+  }
+}
+
+// ══════════════════════════════════════
+//  EDITOR CANVAS SIZE
+// ══════════════════════════════════════
+function applyEditorCanvasSize() {
+  recomputeZone();
+  canvas.width  = cfg.CW;
+  canvas.height = cfg.CH;
+  // Make the CSS wrapper respect the aspect ratio
+  const wrapper = document.getElementById('canvasWrapper');
+  wrapper.style.aspectRatio = `${cfg.CW} / ${cfg.CH}`;
+}
+
+// ══════════════════════════════════════
+//  FILE SELECT
+// ══════════════════════════════════════
+function handleFileSelect(input) {
+  if (!input.files || !input.files[0]) return;
+  const file = input.files[0];
+  if (!file.type.startsWith('image/')) { showToast('Vui lòng chọn file ảnh hợp lệ.'); return; }
+
+  if (isInEditor) {
+    document.getElementById('editorLoading').classList.add('visible');
+  } else {
+    document.getElementById('landingLoading').classList.add('visible');
+    document.getElementById('uploadOverlay').style.display = 'none';
+  }
+
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img  = new Image();
+    img.onload = () => {
+      userImg = img;
+      applyEditorCanvasSize();
+      initImageState();
+      if (!isInEditor) showEditor();
+      document.getElementById('editorLoading').classList.remove('visible');
+      document.getElementById('landingLoading').classList.remove('visible');
+    };
+    img.onerror = () => {
+      showToast('Không thể đọc ảnh. Hãy thử lại.');
+      document.getElementById('editorLoading').classList.remove('visible');
+      document.getElementById('landingLoading').classList.remove('visible');
+      document.getElementById('uploadOverlay').style.display = 'flex';
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+  input.value = '';
+}
+
+// ══════════════════════════════════════
+//  INIT IMAGE STATE  — Smart Fit to display zone
+// ══════════════════════════════════════
+// Cover-fit: baseScale = max(dZoneW / imgW, dZoneH / imgH)
+// The shorter image dimension fills the zone exactly.
+// Portrait zones are taller than wide → portrait photos stay unzoomed and fill neatly.
+function initImageState() {
+  const baseScale    = Math.max(dZoneW / userImg.width, dZoneH / userImg.height);
+  imgState.baseScale = baseScale;
+  imgState.zoom      = 1;
+
+  // Center image on zone center
+  const zoneCX = dZoneOffX + dZoneW / 2;
+  const zoneCY = dZoneOffY + dZoneH / 2;
+  const w = userImg.width  * baseScale;
+  const h = userImg.height * baseScale;
+  imgState.x = zoneCX - w / 2;
+  imgState.y = zoneCY - h / 2;
+
+  document.getElementById('zoomSlider').value = 100;
+  document.getElementById('zoomValue').textContent = '100%';
+  draw();
+}
+
+// ══════════════════════════════════════
+//  DRAW
+// ══════════════════════════════════════
+function draw() {
+  ctx.clearRect(0, 0, cfg.CW, cfg.CH);
+  if (userImg) {
+    const sc = imgState.baseScale * imgState.zoom;
+    ctx.drawImage(userImg, imgState.x, imgState.y, userImg.width * sc, userImg.height * sc);
+  }
+  if (frameImg) ctx.drawImage(frameImg, 0, 0, cfg.CW, cfg.CH);
+}
+
+// ══════════════════════════════════════
+//  ZOOM  (slider 100–150 → zoom 1.00–1.50)
+// ══════════════════════════════════════
+function onZoomSlider(val) {
+  const pct     = parseInt(val);
+  const newZoom = pct / 100;
+  document.getElementById('zoomValue').textContent = pct + '%';
+
+  const oldSc = imgState.baseScale * imgState.zoom;
+  imgState.zoom = newZoom;
+  const newSc = imgState.baseScale * imgState.zoom;
+
+  // Anchor zoom to zone center
+  const zoneCX = dZoneOffX + dZoneW / 2;
+  const zoneCY = dZoneOffY + dZoneH / 2;
+  imgState.x = zoneCX - (zoneCX - imgState.x) * (newSc / oldSc);
+  imgState.y = zoneCY - (zoneCY - imgState.y) * (newSc / oldSc);
+
+  clampPosition();
+  draw();
+}
+
+// ══════════════════════════════════════
+//  CLAMP — image must fully cover the display zone
+// ══════════════════════════════════════
+// Zone edges in display-canvas coordinates:
+//   Left   = dZoneOffX                Right  = dZoneOffX + dZoneW
+//   Top    = dZoneOffY                Bottom = dZoneOffY + dZoneH
+//
+// Image edge constraints:
+//   imgState.x         ≤  dZoneOffX           (left  edge at or beyond zone left)
+//   imgState.x + imgW  ≥  dZoneOffX + dZoneW  (right edge at or beyond zone right)
+//   imgState.y         ≤  dZoneOffY           (top   edge at or above zone top)
+//   imgState.y + imgH  ≥  dZoneOffY + dZoneH  (bottom edge at or below zone bottom)
+function clampPosition() {
+  if (!userImg) return;
+  const sc = imgState.baseScale * imgState.zoom;
+  const w  = userImg.width  * sc;
+  const h  = userImg.height * sc;
+
+  const zL = dZoneOffX,           zR = dZoneOffX + dZoneW;
+  const zT = dZoneOffY,           zB = dZoneOffY + dZoneH;
+
+  imgState.x = Math.min(imgState.x, zL);      // left  edge ≤ zone left
+  imgState.x = Math.max(imgState.x, zR - w);  // right edge ≥ zone right
+  imgState.y = Math.min(imgState.y, zT);      // top   edge ≤ zone top
+  imgState.y = Math.max(imgState.y, zB - h);  // bottom edge ≥ zone bottom
+}
+
+// ══════════════════════════════════════
+//  RESET POSITION
+// ══════════════════════════════════════
+function resetPosition() {
+  if (!userImg) return;
+  imgState.zoom = 1;
+  const zoneCX = dZoneOffX + dZoneW / 2;
+  const zoneCY = dZoneOffY + dZoneH / 2;
+  const w = userImg.width  * imgState.baseScale;
+  const h = userImg.height * imgState.baseScale;
+  imgState.x = zoneCX - w / 2;
+  imgState.y = zoneCY - h / 2;
+  document.getElementById('zoomSlider').value = 100;
+  document.getElementById('zoomValue').textContent = '100%';
+  draw();
+}
+
+// ══════════════════════════════════════
+//  DRAG — MOUSE
+// ══════════════════════════════════════
+canvas.addEventListener('mousedown', e => { e.preventDefault(); startDrag(e.clientX, e.clientY); });
+window.addEventListener('mousemove', e => { if (drag.active) moveDrag(e.clientX, e.clientY); });
+window.addEventListener('mouseup',   () => { drag.active = false; });
+
+// ══════════════════════════════════════
+//  DRAG — TOUCH
+// ══════════════════════════════════════
+canvas.addEventListener('touchstart', e => {
+  e.preventDefault();
+  if (e.touches.length === 1) startDrag(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+canvas.addEventListener('touchmove', e => {
+  e.preventDefault();
+  if (e.touches.length === 1 && drag.active) moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+}, { passive: false });
+canvas.addEventListener('touchend', () => { drag.active = false; });
+
+function clientToCanvas(cx, cy) {
+  const rect = canvas.getBoundingClientRect();
+  return {
+    x: (cx - rect.left) * (cfg.CW / rect.width),
+    y: (cy - rect.top)  * (cfg.CH / rect.height),
+  };
+}
+function startDrag(cx, cy) {
+  const pt    = clientToCanvas(cx, cy);
+  drag.active = true;
+  drag.startX = pt.x; drag.startY = pt.y;
+  drag.imgX   = imgState.x; drag.imgY = imgState.y;
+}
+function moveDrag(cx, cy) {
+  const pt   = clientToCanvas(cx, cy);
+  imgState.x = drag.imgX + (pt.x - drag.startX);
+  imgState.y = drag.imgY + (pt.y - drag.startY);
+  clampPosition();
+  draw();
+}
+
+// ══════════════════════════════════════
+//  RENDER EXPORT at native frame resolution
+// ══════════════════════════════════════
+function renderExport() {
+  const EW = cfg.frameW;
+  const EH = cfg.frameH;
+
+  const off   = document.createElement('canvas');
+  off.width   = EW;
+  off.height  = EH;
+  const offCtx = off.getContext('2d');
+
+  // Scale factor: native frame size → display canvas
+  const ratioX = EW / cfg.CW;
+  const ratioY = EH / cfg.CH;
+
+  // Draw user photo scaled to export resolution
+  const sc = imgState.baseScale * imgState.zoom;
+  offCtx.drawImage(
+    userImg,
+    imgState.x * ratioX,
+    imgState.y * ratioY,
+    userImg.width  * sc * ratioX,
+    userImg.height * sc * ratioY
+  );
+
+  return off;  // caller draws frame on top
+}
+
+// ══════════════════════════════════════
+//  OPEN SAVE OVERLAY
+// ══════════════════════════════════════
+function openSaveModal() {
+  if (!userImg) { showToast('Chưa có ảnh để xuất.'); return; }
+  showToast('Đang tạo ảnh…');
+
+  const finalize = (fImage) => {
+    try {
+      const off    = renderExport();
+      const offCtx = off.getContext('2d');
+      if (fImage) offCtx.drawImage(fImage, 0, 0, off.width, off.height);
+
+      const dataURL = off.toDataURL('image/png');
+      document.getElementById('saveResultImg').src       = dataURL;
+      document.getElementById('directDownloadLink').href = dataURL;
+
+      const overlay = document.getElementById('saveOverlay');
+      overlay.classList.add('open');
+      overlay.scrollTop = 0;
+    } catch (err) {
+      showToast('Lỗi: canvas bị tainted. Hãy dùng local server.');
+      console.error(err);
+    }
+  };
+
+  const fi = frameImgs[currentType];
+  if (fi) {
+    finalize(fi);
+  } else {
+    // Fallback: try reloading
+    const fImg       = new Image();
+    fImg.crossOrigin = 'anonymous';
+    fImg.onload  = () => finalize(fImg);
+    fImg.onerror = () => finalize(null);
+    fImg.src = cfg.frameSrc + '?t=' + Date.now();
+  }
+}
+
+function closeOverlay() {
+  document.getElementById('saveOverlay').classList.remove('open');
+  setTimeout(() => { document.getElementById('saveResultImg').src = ''; }, 600);
+}
+
+// ══════════════════════════════════════
+//  UI HELPERS
+// ══════════════════════════════════════
+function showEditor() {
+  isInEditor = true;
+  document.getElementById('landing').style.display = 'none';
+  const ed = document.getElementById('editor');
+  ed.style.display = 'flex';
+  ed.style.opacity = 0;
+  requestAnimationFrame(() => {
+    ed.style.transition = 'opacity .4s ease';
+    ed.style.opacity    = 1;
+  });
+}
+
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 3000);
+}
+
+// ── Init on load ──
+window.addEventListener('load', () => {
+  // Set initial landing aspect ratio (square)
+  updateLandingAspect();
+  // Compute zone for default square config
+  recomputeZone();
+  // drawLanding is called after frames load (Promise.all above)
+});
+</script>
+</body>
+</html>
